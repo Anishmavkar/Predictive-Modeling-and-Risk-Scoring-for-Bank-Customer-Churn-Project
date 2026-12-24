@@ -9,9 +9,12 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 
+
 # =========================================================
-# 1. PAGE CONFIGURATION
+# 1. PAGE CONFIGURATION AND CUSTOM CSS
 # =========================================================
+
+import streamlit as st
 
 st.set_page_config(
     page_title="European Bank | Churn Prediction",
@@ -20,7 +23,89 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+st.markdown("""
+<style>
+
+/* Main Dashboard Background */
+.main {
+    background-color: #f7f9fc;
+}
+
+/* Sidebar Styling */
+[data-testid="stSidebar"] {
+    background-color: #14213d;
+}
+
+[data-testid="stSidebar"] * {
+    color: #ffffff;
+}
+
+/* Dashboard Title */
+.main-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #14213d;
+}
+
+/* Subtitle */
+.subtitle {
+    color: #64748b;
+    font-size: 15px;
+}
+
+/* KPI Cards */
+div[data-testid="stMetric"] {
+    background-color: #ffffff !important;
+    padding: 22px 18px !important;
+    border-radius: 12px !important;
+    border: 1px solid #dbe3ef !important;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06) !important;
+}
+
+/* KPI Labels - Total Customers, Churned Customers,
+   Retained Customers, Churn Rate */
+div[data-testid="stMetricLabel"],
+div[data-testid="stMetricLabel"] p,
+div[data-testid="stMetricLabel"] label,
+div[data-testid="stMetricLabel"] span {
+    color: #14213d !important;
+    font-size: 17px !important;
+    font-weight: 400 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* KPI Numbers */
+div[data-testid="stMetricValue"],
+div[data-testid="stMetricValue"] div {
+    color: #14213d !important;
+    font-size: 29px !important;
+    font-weight: 500 !important;
+    opacity: 1 !important;
+}
+
+/* KPI Delta */
+div[data-testid="stMetricDelta"] {
+    font-weight: 400 !important;
+}
+
+/* General Text Visibility */
+.stMarkdown p {
+    color: #334155;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+# =========================================================
+# 2. PROJECT FILE PATHS
+# =========================================================
+
+from pathlib import Path
+
 BASE_DIR = Path(__file__).resolve().parent
+
 DATA_PATH = BASE_DIR / "European_Bank_cleaned.csv"
 ARTIFACT_DIR = BASE_DIR / "artifacts"
 
@@ -28,74 +113,6 @@ MODEL_PATH = ARTIFACT_DIR / "best_churn_model.joblib"
 METRICS_PATH = ARTIFACT_DIR / "model_metrics.csv"
 IMPORTANCE_PATH = ARTIFACT_DIR / "feature_importance.csv"
 
-
-
-st.markdown("""
-<style>
-    .main {
-        background-color: #f7f9fc;
-    }
-
-    [data-testid="stSidebar"] {
-        background-color: #14213d;
-    }
-
-    [data-testid="stSidebar"] * {
-        color: white;
-    }
-
-    .main-title {
-        font-size: 32px;
-        font-weight: 700;
-        color: #14213d;
-    }
-
-    .subtitle {
-        color: #64748b;
-        font-size: 15px;
-    }
-
-    
-    /* KPI Cards */
-    div[data-testid="stMetric"] {
-        background-color: #ffffff;
-        padding: 22px 18px;
-        border-radius: 12px;
-        border: 1px solid #dbe3ef;
-        box-shadow: 0 3px 10px rgba(0,0,0,0.06);
-    }
-
-    
-/* KPI Labels */
-div[data-testid="stMetricLabel"] p {
-    color: #14213d !important;
-    font-size: 17px !important;
-    font-weight: 400 !important;
-    opacity: 1 !important;
-    letter-spacing: 0.3px;
-}
-
-div[data-testid="stMetricLabel"] {
-    opacity: 1 !important;
-    visibility: visible !important;
-}
-
-    /* KPI Numbers */
-    div[data-testid="stMetricValue"] {
-        color: #14213d !important;
-        font-size: 29px !important;
-        font-weight: 500 !important;
-    }
-
-
-
-    /* KPI Delta */
-    div[data-testid="stMetricDelta"] {
-        font-weight: 600 !important;
-    }
-
-</style>
-""", unsafe_allow_html=True)
 
 
 
