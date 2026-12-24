@@ -29,6 +29,8 @@ METRICS_PATH = ARTIFACT_DIR / "model_metrics.csv"
 IMPORTANCE_PATH = ARTIFACT_DIR / "feature_importance.csv"
 
 
+
+st.markdown("""
 <style>
     .main {
         background-color: #f7f9fc;
@@ -53,7 +55,7 @@ IMPORTANCE_PATH = ARTIFACT_DIR / "feature_importance.csv"
         font-size: 15px;
     }
 
-    /* KPI Metric Cards */
+    /* KPI Cards */
     div[data-testid="stMetric"] {
         background-color: #ffffff;
         padding: 22px 18px;
@@ -62,26 +64,28 @@ IMPORTANCE_PATH = ARTIFACT_DIR / "feature_importance.csv"
         box-shadow: 0 3px 10px rgba(0,0,0,0.08);
     }
 
-    /* Metric Labels */
+    /* KPI Labels */
     div[data-testid="stMetricLabel"] p {
         color: #475569 !important;
         font-size: 15px !important;
         font-weight: 600 !important;
     }
 
-    /* Metric Numbers */
+    /* KPI Numbers */
     div[data-testid="stMetricValue"] {
         color: #14213d !important;
         font-size: 32px !important;
         font-weight: 800 !important;
     }
 
-    /* Metric Delta */
+    /* KPI Delta */
     div[data-testid="stMetricDelta"] {
-        color: #16a34a !important;
         font-weight: 600 !important;
     }
+
 </style>
+""", unsafe_allow_html=True)
+
 
 
 
