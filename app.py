@@ -55,14 +55,30 @@ st.markdown("""
         font-size: 15px;
     }
 
+    
     /* KPI Cards */
     div[data-testid="stMetric"] {
         background-color: #ffffff;
         padding: 22px 18px;
         border-radius: 12px;
         border: 1px solid #dbe3ef;
-        box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        box-shadow: 0 3px 10px rgba(0,0,0,0.06);
     }
+
+    /* KPI Labels */
+    div[data-testid="stMetricLabel"] p {
+        color: #14213d !important;
+        font-size: 15px !important;
+        font-weight: 400 !important;
+    }
+
+    /* KPI Numbers */
+    div[data-testid="stMetricValue"] {
+        color: #14213d !important;
+        font-size: 29px !important;
+        font-weight: 500 !important;
+    }
+
 
     /* KPI Labels */
     div[data-testid="stMetricLabel"] p {
