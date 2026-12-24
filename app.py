@@ -118,7 +118,7 @@ IMPORTANCE_PATH = ARTIFACT_DIR / "feature_importance.csv"
 
 
 # =========================================================
-# 2. CONSTANTS
+# 3. CONSTANTS
 # =========================================================
 
 BASE_FEATURES = [
@@ -145,7 +145,7 @@ DEFAULT_MODEL_FEATURES = BASE_FEATURES + ENGINEERED_FEATURES
 
 
 # =========================================================
-# 3. LOAD DATA AND MODEL
+# 4. LOAD DATA AND MODEL
 # =========================================================
 
 @st.cache_data
@@ -192,7 +192,7 @@ except Exception as e:
 
 
 # =========================================================
-# 4. DATA VALIDATION
+# 5. DATA VALIDATION
 # =========================================================
 
 required_columns = BASE_FEATURES + ["Exited"]
@@ -214,7 +214,7 @@ df["Exited"] = df["Exited"].astype(int)
 
 
 # =========================================================
-# 5. FEATURE ENGINEERING
+# 6. FEATURE ENGINEERING
 # =========================================================
 
 def create_features(data):
@@ -264,7 +264,7 @@ def create_features(data):
 
 
 # =========================================================
-# 6. PREPARE MODEL INPUT
+# 7. PREPARE MODEL INPUT
 # =========================================================
 
 def prepare_model_input(data):
@@ -308,7 +308,7 @@ def prepare_model_input(data):
 
 
 # =========================================================
-# 7. PREDICTION FUNCTION
+# 8. PREDICTION FUNCTION
 # =========================================================
 
 def predict_customers(data):
@@ -346,7 +346,7 @@ def predict_customers(data):
 
 
 # =========================================================
-# 8. SIDEBAR NAVIGATION
+# 9. SIDEBAR NAVIGATION
 # =========================================================
 
 st.sidebar.title("🏦 European Bank")
@@ -370,7 +370,7 @@ st.sidebar.info(
 
 
 # =========================================================
-# 9. OVERVIEW DASHBOARD
+# 10. OVERVIEW DASHBOARD
 # =========================================================
 
 if page == "Overview":
@@ -457,7 +457,7 @@ if page == "Overview":
 
 
 # =========================================================
-# 10. CHURN ANALYSIS
+# 11. CHURN ANALYSIS
 # =========================================================
 
 elif page == "Churn Analysis":
@@ -610,7 +610,7 @@ elif page == "Churn Analysis":
 
 
 # =========================================================
-# 11. INDIVIDUAL CUSTOMER PREDICTION
+# 12. INDIVIDUAL CUSTOMER PREDICTION
 # =========================================================
 
 elif page == "Customer Prediction":
@@ -777,7 +777,7 @@ elif page == "Customer Prediction":
 
 
 # =========================================================
-# 12. BATCH CUSTOMER PREDICTION
+# 13. BATCH CUSTOMER PREDICTION
 # =========================================================
 
 elif page == "Batch Prediction":
@@ -882,7 +882,7 @@ elif page == "Batch Prediction":
 
 
 # =========================================================
-# 13. MODEL INSIGHTS
+# 14. MODEL INSIGHTS
 # =========================================================
 
 elif page == "Model Insights":
@@ -1055,7 +1055,7 @@ elif page == "Model Insights":
 
 
 # =========================================================
-# 14. FOOTER
+# 15. FOOTER
 # =========================================================
 
 st.markdown("---")
