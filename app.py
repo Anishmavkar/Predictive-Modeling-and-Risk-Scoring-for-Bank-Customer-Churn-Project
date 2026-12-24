@@ -68,7 +68,7 @@ div[data-testid="stMetricLabel"],
 div[data-testid="stMetricLabel"] p,
 div[data-testid="stMetricLabel"] label,
 div[data-testid="stMetricLabel"] span {
-    color: #14213d !important;
+    color: #14222d !important;
     font-size: 17px !important;
     font-weight: 400 !important;
     opacity: 1 !important;
@@ -78,7 +78,7 @@ div[data-testid="stMetricLabel"] span {
 /* KPI Numbers */
 div[data-testid="stMetricValue"],
 div[data-testid="stMetricValue"] div {
-    color: #14213d !important;
+    color: #14222d !important;
     font-size: 29px !important;
     font-weight: 500 !important;
     opacity: 1 !important;
