@@ -80,19 +80,6 @@ st.markdown("""
     }
 
 
-    /* KPI Labels */
-    div[data-testid="stMetricLabel"] p {
-        color: #475569 !important;
-        font-size: 15px !important;
-        font-weight: 600 !important;
-    }
-
-    /* KPI Numbers */
-    div[data-testid="stMetricValue"] {
-        color: #14213d !important;
-        font-size: 32px !important;
-        font-weight: 800 !important;
-    }
 
     /* KPI Delta */
     div[data-testid="stMetricDelta"] {
