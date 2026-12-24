@@ -28,7 +28,7 @@ MODEL_PATH = ARTIFACT_DIR / "best_churn_model.joblib"
 METRICS_PATH = ARTIFACT_DIR / "model_metrics.csv"
 IMPORTANCE_PATH = ARTIFACT_DIR / "feature_importance.csv"
 
-st.markdown("""
+
 <style>
     .main {
         background-color: #f7f9fc;
@@ -53,14 +53,36 @@ st.markdown("""
         font-size: 15px;
     }
 
+    /* KPI Metric Cards */
     div[data-testid="stMetric"] {
-        background-color: white;
-        padding: 18px;
-        border-radius: 10px;
-        border: 1px solid #e2e8f0;
+        background-color: #ffffff;
+        padding: 22px 18px;
+        border-radius: 12px;
+        border: 1px solid #dbe3ef;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
+
+    /* Metric Labels */
+    div[data-testid="stMetricLabel"] p {
+        color: #475569 !important;
+        font-size: 15px !important;
+        font-weight: 600 !important;
+    }
+
+    /* Metric Numbers */
+    div[data-testid="stMetricValue"] {
+        color: #14213d !important;
+        font-size: 32px !important;
+        font-weight: 800 !important;
+    }
+
+    /* Metric Delta */
+    div[data-testid="stMetricDelta"] {
+        color: #16a34a !important;
+        font-weight: 600 !important;
     }
 </style>
-""", unsafe_allow_html=True)
+
 
 
 # =========================================================
