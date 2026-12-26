@@ -62,8 +62,8 @@ div[data-testid="stMetricLabel"],
 div[data-testid="stMetricLabel"] * {
     color: #14222d !important;
     -webkit-text-fill-color: #14222d !important;
-    font-size: 28px !important;
-    font-weight: 600 !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
     opacity: 1 !important;
     visibility: visible !important;
 }
