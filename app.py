@@ -46,6 +46,7 @@ st.markdown("""
     margin-top: 4px;
 }
 
+/* KPI Card Box */
 div[data-testid="stMetric"] {
     background-color: #ffffff !important;
     padding: 20px 18px !important;
@@ -54,25 +55,30 @@ div[data-testid="stMetric"] {
     box-shadow: 0 3px 10px rgba(0,0,0,0.06) !important;
 }
 
+/* Force KPI Labels to match the numbers (color, size, weight) */
+div[data-testid="stMetric"] label,
+div[data-testid="stMetric"] label *,
 div[data-testid="stMetricLabel"],
-div[data-testid="stMetricLabel"] p,
-div[data-testid="stMetricLabel"] label,
-div[data-testid="stMetricLabel"] span {
+div[data-testid="stMetricLabel"] * {
     color: #14222d !important;
-    font-size: 16px !important;
-    font-weight: 500 !important;
+    -webkit-text-fill-color: #14222d !important;
+    font-size: 28px !important;
+    font-weight: 600 !important;
     opacity: 1 !important;
     visibility: visible !important;
 }
 
+/* KPI Numbers */
 div[data-testid="stMetricValue"],
-div[data-testid="stMetricValue"] div {
+div[data-testid="stMetricValue"] * {
     color: #14222d !important;
+    -webkit-text-fill-color: #14222d !important;
     font-size: 28px !important;
     font-weight: 600 !important;
     opacity: 1 !important;
 }
 
+/* General Text Visibility */
 .stMarkdown p {
     color: #334155;
 }
