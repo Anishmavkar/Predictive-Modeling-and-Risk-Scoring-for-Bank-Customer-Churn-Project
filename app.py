@@ -499,4 +499,273 @@ elif page == "Customer Prediction":
 
             with col2:
                 balance = st.number_input("Account Balance", min_value=0.0, value=50000.0, step=1000.0)
-                products = st.number_input("Number
+                products = st.number_input("Number of Products", 1, 4, 2)
+                card = st.selectbox("Has Credit Card?", [1, 0], format_func=lambda x: "Yes" if x == 1 else "No")
+                active = st.selectbox("Is Active Member?", [1, 0], format_func=lambda x: "Yes" if x == 1 else "No")
+                salary = st.number_input("Estimated Salary", min_value=0.0, value=75000.0, step=1000.0)
+
+            threshold = st.slider("Decision Threshold", 0.10, 0.90, 0.50, 0.05)
+
+            customer = pd.DataFrame([{
+                "CreditScore": credit_score,
+                "Geography": geography,
+                "Gender": gender,
+                "Age": age,
+                "Tenure": tenure,
+                "Balance": balance,
+                "NumOfProducts": products,
+                "HasCrCard": card,
+                "IsActiveMember": active,
+                "EstimatedSalary": salary
+            }])
+
+            try:
+                result = predict_customers(customer, threshold=threshold)
+                probability = float(result["Churn_Probability"].iloc[0])
+                prediction = int(result["Predicted_Exited"].iloc[0])
+                risk = result["Risk_Level"].iloc[0]
+
+                st.markdown("---")
+                c1, c2, c3 = st.columns(3)
+                c1.metric("Churn Probability", f"{probability * 100:.2f}%")
+                c2.metric("Predicted Status", "Churn" if prediction == 1 else "Retained")
+                c3.metric("Risk Level", risk)
+
+                gauge = go.Figure(go.Indicator(
+                    mode="gauge+number",
+                    value=probability * 100,
+                    number={"suffix": "%"},
+                    title={"text": "Churn Risk Gauge"},
+                    gauge={
+                        "axis": {"range": [0, 100]},
+                        "bar": {"color": "#14213d"},
+                        "steps": [
+                            {"range": [0, 30], "color": "#bbf7d0"},
+                            {"range": [30, 60], "color": "#fde68a"},
+                            {"range": [60, 100], "color": "#fecaca"}
+                        ],
+                        "threshold": {
+                            "line": {"color": "#dc2626", "width": 4},
+                            "thickness": 0.75,
+                            "value": threshold * 100
+                        }
+                    }
+                ))
+                gauge.update_layout(height=280, margin=dict(l=20, r=20, t=50, b=20))
+                st.plotly_chart(gauge, use_container_width=True)
+
+                if prediction == 1:
+                    st.error("This customer is predicted to leave the bank.")
+                else:
+                    st.success("This customer is predicted to remain with the bank.")
+            except Exception as e:
+                st.error(f"Prediction failed: {e}")
+
+        with tab_sim:
+            st.write("Adjust engagement and product holding to see how churn probability changes.")
+            s1, s2, s3 = st.columns(3)
+            sim_active = s1.selectbox(
+                "Simulated Active Member",
+                [1, 0],
+                index=0,
+                format_func=lambda x: "Yes" if x == 1 else "No"
+            )
+            sim_products = s2.slider("Simulated Number of Products", 1, 4, int(products))
+            sim_balance = s3.slider("Simulated Balance", 0.0, 250000.0, float(min(balance, 250000.0)), 5000.0)
+
+            sim_customer = customer.copy()
+            sim_customer["IsActiveMember"] = sim_active
+            sim_customer["NumOfProducts"] = sim_products
+            sim_customer["Balance"] = sim_balance
+
+            try:
+                base_prob = float(predict_customers(customer, threshold=threshold)["Churn_Probability"].iloc[0])
+                sim_prob = float(predict_customers(sim_customer, threshold=threshold)["Churn_Probability"].iloc[0])
+                delta_pct = (sim_prob - base_prob) * 100
+
+                m1, m2 = st.columns(2)
+                m1.metric("Current Probability", f"{base_prob * 100:.2f}%")
+                m2.metric(
+                    "Simulated Probability",
+                    f"{sim_prob * 100:.2f}%",
+                    delta=f"{delta_pct:+.2f}%",
+                    delta_color="inverse"
+                )
+            except Exception as e:
+                st.error(f"Simulation failed: {e}")
+
+
+# =========================================================
+# 13. BATCH CUSTOMER PREDICTION
+# =========================================================
+
+elif page == "Batch Prediction":
+    st.title("📁 Batch Customer Churn Prediction")
+    st.write("Upload a CSV file containing customer details to predict churn for multiple customers.")
+    st.info("Your CSV must contain these 10 original input columns: " + ", ".join(BASE_FEATURES))
+
+    batch_threshold = st.slider("Batch Decision Threshold", 0.10, 0.90, 0.50, 0.05)
+    uploaded_file = st.file_uploader("Upload Customer CSV File", type=["csv"])
+
+    if uploaded_file is not None:
+        try:
+            batch_data = pd.read_csv(uploaded_file)
+            st.subheader("Uploaded Data Preview")
+            st.dataframe(batch_data.head(), use_container_width=True)
+
+            if st.button("Run Batch Prediction", use_container_width=True):
+                missing = [col for col in BASE_FEATURES if col not in batch_data.columns]
+                if missing:
+                    st.error("Missing required columns: " + ", ".join(missing))
+                else:
+                    try:
+                        results = predict_customers(batch_data, threshold=batch_threshold)
+                        st.session_state["batch_results"] = results
+                        st.success("Batch predictions completed successfully!")
+                    except Exception as e:
+                        st.error(f"Batch prediction failed: {e}")
+
+            if "batch_results" in st.session_state:
+                results = st.session_state["batch_results"]
+                total = len(results)
+                churn_count = int((results["Predicted_Exited"] == 1).sum())
+                retained_count = total - churn_count
+
+                c1, c2, c3 = st.columns(3)
+                c1.metric("Total Customers", f"{total:,}")
+                c2.metric("Predicted Churn", f"{churn_count:,}")
+                c3.metric("Predicted Retained", f"{retained_count:,}")
+
+                st.plotly_chart(
+                    px.histogram(
+                        results,
+                        x="Churn_Probability",
+                        color="Risk_Level",
+                        nbins=20,
+                        title="Predicted Churn Probability Distribution",
+                        color_discrete_map={"Low": "#22c55e", "Medium": "#f59e0b", "High": "#ef4444"}
+                    ),
+                    use_container_width=True
+                )
+
+                risk_filter = st.multiselect(
+                    "Filter Results by Risk Level",
+                    ["Low", "Medium", "High"],
+                    default=["Low", "Medium", "High"]
+                )
+                filtered = results[results["Risk_Level"].isin(risk_filter)]
+
+                st.subheader("Prediction Results")
+                st.dataframe(filtered, use_container_width=True)
+
+                csv_data = filtered.to_csv(index=False).encode("utf-8")
+                st.download_button(
+                    "Download Filtered Prediction Results",
+                    data=csv_data,
+                    file_name="customer_churn_predictions.csv",
+                    mime="text/csv",
+                    use_container_width=True
+                )
+
+        except Exception as e:
+            st.error(f"Unable to read uploaded CSV: {e}")
+
+
+# =========================================================
+# 14. MODEL INSIGHTS
+# =========================================================
+
+elif page == "Model Insights":
+    st.title("📈 Machine Learning Model Insights")
+    st.write("Explore model performance, feature importance, and evaluation visualizations.")
+
+    best_model_path = ARTIFACT_DIR / "best_model_name.txt"
+    if best_model_path.exists():
+        best_model_name = best_model_path.read_text(encoding="utf-8").strip()
+        st.success(f"Selected Best Model: {best_model_name}")
+
+    st.subheader("Model Performance Comparison")
+    if metrics_df is not None and not metrics_df.empty:
+        st.dataframe(metrics_df, use_container_width=True)
+
+        numeric_columns = metrics_df.select_dtypes(include=np.number).columns.tolist()
+        metric_options = [col for col in numeric_columns if col.lower() not in ["id", "index"]]
+
+        if metric_options:
+            selected_metric = st.selectbox(
+                "Select Performance Metric",
+                metric_options,
+                index=(metric_options.index("ROC_AUC") if "ROC_AUC" in metric_options else 0)
+            )
+            name_column = next((col for col in metrics_df.columns if col not in numeric_columns), None)
+            if name_column:
+                fig = px.bar(
+                    metrics_df,
+                    x=name_column,
+                    y=selected_metric,
+                    title=f"Model Comparison - {selected_metric}",
+                    text_auto=".3f"
+                )
+                st.plotly_chart(fig, use_container_width=True)
+    else:
+        st.warning("Model metrics file was not found.")
+
+    st.markdown("---")
+    st.subheader("Feature Importance")
+    if importance_df is not None and not importance_df.empty:
+        st.dataframe(importance_df, use_container_width=True)
+
+        numeric_columns = importance_df.select_dtypes(include=np.number).columns.tolist()
+        feature_column = next(
+            (col for col in importance_df.columns if col.lower() in ["feature", "features", "feature_name"]),
+            None
+        )
+
+        if feature_column and numeric_columns:
+            importance_column = next((col for col in numeric_columns if col.lower() not in ["id", "index"]), None)
+            if importance_column:
+                plot_data = importance_df.sort_values(importance_column, ascending=True).tail(15)
+                fig = px.bar(
+                    plot_data,
+                    x=importance_column,
+                    y=feature_column,
+                    orientation="h",
+                    title="Top 15 Important Features"
+                )
+                st.plotly_chart(fig, use_container_width=True)
+    else:
+        st.warning("Feature importance CSV was not found.")
+
+    st.markdown("---")
+    st.subheader("Model Evaluation Visualizations")
+
+    image_files = {
+        "Confusion Matrix": "confusion_matrix.png",
+        "ROC Curves": "roc_curves.png",
+        "Feature Importance Plot": "feature_importance.png",
+        "Partial Dependence Plots": "pdp_plots.png",
+        "SHAP Summary Plot": "shap_summary.png"
+    }
+
+    for title, filename in image_files.items():
+        image_path = ARTIFACT_DIR / filename
+        if image_path.exists():
+            with st.expander(title):
+                st.image(str(image_path), use_container_width=True)
+        else:
+            st.caption(f"{filename} not found.")
+
+
+# =========================================================
+# 15. FOOTER
+# =========================================================
+
+st.markdown("---")
+st.markdown(
+    """
+    <div style="text-align:center; color:gray;">
+        European Bank Customer Churn Prediction | Machine Learning Project
+    </div>
+    """,
+    unsafe_allow_html=True
+)
